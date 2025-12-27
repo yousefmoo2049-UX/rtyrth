@@ -1,0 +1,186 @@
+<!--
+  ملف: Cat-Eyes.html
+  وصف: صفحة HTML/CSS/JS تعرض وجه قطة - عيونها تتبع الماوس بنعومة.
+  حفظ: احفظ الملف باسم Cat-Eyes.html وافتحه في المتصفح.
+-->
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>قطة متتبعة للماوس 🐱</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#0b1220; --accent:#fbbf24; --white:#ffffff;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 20% 20%, rgba(251,191,36,0.09), transparent 10%), linear-gradient(180deg,var(--bg),#071025);font-family:Inter, system-ui, Arial;color:var(--white)}
+
+    .stage{width:min(760px,95vw);padding:28px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.04);box-shadow:0 20px 50px rgba(2,6,23,0.6);display:flex;flex-direction:column;align-items:center;gap:18px}
+
+    .title{font-size:20px;font-weight:700}
+    .desc{color:rgba(255,255,255,0.75);font-size:14px}
+
+    /* Cat face */
+    .cat-wrap{width:420px;height:320px;position:relative;display:flex;align-items:center;justify-content:center}
+    .cat{width:320px;height:260px;border-radius:48% 48% 44% 44% / 50% 50% 46% 46%;background:linear-gradient(180deg,#ffd88c,#ffb86b);position:relative;box-shadow:0 18px 40px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center}
+
+    /* Ears */
+    .ear{position:absolute;top:-36px;width:88px;height:88px;background:linear-gradient(180deg,#ffb86b,#ff9a4d);transform:rotate(20deg);border-radius:18px 18px 50% 50%;box-shadow:0 10px 20px rgba(0,0,0,0.28)}
+    .ear.right{right:48px;transform:scaleX(-1) rotate(18deg)}
+    .ear.left{left:48px}
+
+    /* Eyes area */
+    .eyes{display:flex;gap:44px}
+    .eye{width:86px;height:86px;background:var(--white);border-radius:50%;position:relative;overflow:hidden;box-shadow:inset 0 6px 18px rgba(0,0,0,0.06)}
+    .iris{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #6b7280, #374151);display:flex;align-items:center;justify-content:center}
+    .pupil{width:22px;height:22px;border-radius:50%;background:#000;transform:translate(0,0);transition:transform .08s linear}
+
+    /* Nose & mouth */
+    .nose{position:absolute;bottom:54px;width:32px;height:20px;background:linear-gradient(180deg,#f87171,#fb7185);border-radius:12px;margin-top:6px}
+    .whiskers{position:absolute;bottom:36px;display:flex;gap:8px}
+    .whisk{width:120px;height:2px;background:rgba(0,0,0,0.12);border-radius:6px}
+
+    /* Cute blink animation */
+    .eye.blink .iris{animation:blink 3.4s infinite}
+    @keyframes blink{0%,92%{height:54px}95%{height:6px}100%{height:54px}}
+
+    /* Controls */
+    .controls{display:flex;gap:8px}
+    .btn{background:linear-gradient(90deg,#7c3aed,#06b6d4);border:0;padding:10px 12px;border-radius:10px;color:white;cursor:pointer;font-weight:600}
+
+    /* Responsive */
+    @media (max-width:480px){
+      .cat{transform:scale(.86)}
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="title">قطة تتبع الماوس — جرب حرّك الماوس حول الوجه 🐾</div>
+    <div class="desc">العين تتحرك باتجاه مؤشر الماوس لكن داخل حدود العين لتبدو طبيعية. اضغط "تجميل" لإضافة نظارات، أو "إعادة" للرجوع.</div>
+
+    <div class="cat-wrap">
+      <div class="cat" id="cat">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+
+        <div class="eyes">
+          <div class="eye" id="eye-left">
+            <div class="iris" id="iris-left">
+              <div class="pupil" id="pupil-left"></div>
+            </div>
+          </div>
+
+          <div class="eye" id="eye-right">
+            <div class="iris" id="iris-right">
+              <div class="pupil" id="pupil-right"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nose"></div>
+        <div class="whiskers" style="left:calc(50% - 60px);">
+          <div class="whisk"></div>
+          <div class="whisk" style="transform:rotate(6deg);width:110px"></div>
+        </div>
+        <div class="whiskers" style="right:calc(50% - 60px);left:auto;">
+          <div class="whisk" style="transform:scaleX(-1);"></div>
+          <div class="whisk" style="transform:scaleX(-1) rotate(-6deg);width:110px"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;">
+      <div class="controls">
+        <button class="btn" id="btn-style">تجميل (نظارة)</button>
+        <button class="btn" id="btn-reset">إعادة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // عناصر
+    const cat = document.getElementById('cat');
+    const pupilL = document.getElementById('pupil-left');
+    const pupilR = document.getElementById('pupil-right');
+    const irisL = document.getElementById('iris-left');
+    const irisR = document.getElementById('iris-right');
+
+    // تعيين أقصى إزاحة للحد داخل العين
+    const maxOffset = 16; // بكسل
+
+    function movePupilTo(pupilElem, eyeElem, clientX, clientY){
+      const eyeRect = eyeElem.getBoundingClientRect();
+      const centerX = eyeRect.left + eyeRect.width/2;
+      const centerY = eyeRect.top + eyeRect.height/2;
+      const dx = clientX - centerX;
+      const dy = clientY - centerY;
+      // نحسب الزاوية والمسافة
+      const angle = Math.atan2(dy, dx);
+      const dist = Math.min(maxOffset, Math.hypot(dx,dy));
+      const px = Math.cos(angle) * dist;
+      const py = Math.sin(angle) * dist;
+      // نطبّق التحريك
+      pupilElem.style.transform = `translate(${px}px, ${py}px)`;
+    }
+
+    // مستمع حركة الماوس
+    document.addEventListener('mousemove', (e)=>{
+      // نستخدم موقع الماوس
+      movePupilTo(pupilL, irisL, e.clientX, e.clientY);
+      movePupilTo(pupilR, irisR, e.clientX, e.clientY);
+    });
+
+    // دعم اللمس: تتبع الاصبع على الشاشة
+    document.addEventListener('touchmove', (ev)=>{
+      const t = ev.touches[0];
+      if(!t) return;
+      movePupilTo(pupilL, irisL, t.clientX, t.clientY);
+      movePupilTo(pupilR, irisR, t.clientX, t.clientY);
+    }, {passive:true});
+
+    // تأثيرات صغيرة: نظارة
+    const btnStyle = document.getElementById('btn-style');
+    const btnReset = document.getElementById('btn-reset');
+    let glassesAdded = false;
+
+    btnStyle.addEventListener('click', ()=>{
+      if(glassesAdded) return;
+      glassesAdded = true;
+      const g = document.createElement('div');
+      g.innerHTML = `\n        <svg width=220 height=80 viewBox="0 0 220 80" style="position:absolute;top:72px;left:calc(50% - 110px);pointer-events:none">\n          <rect x=6 y=18 rx=12 width=76 height=44 fill="rgba(0,0,0,0.6)" stroke="rgba(255,255,255,0.08)"/>\n          <rect x=138 y=18 rx=12 width=76 height=44 fill="rgba(0,0,0,0.6)" stroke="rgba(255,255,255,0.08)"/>\n          <path d=\"M82 38 H138\" stroke=\"rgba(255,255,255,0.08)\" stroke-width=6 stroke-linecap=round/>\n        </svg>\n      `;
+      g.className = 'glasses';
+      document.querySelector('.cat').appendChild(g);
+    });
+
+    btnReset.addEventListener('click', ()=>{
+      // إزالة نظارة لو موجودة
+      const g = document.querySelector('.glasses'); if(g) g.remove(); glassesAdded=false;
+      // إعادة العيون للمركز
+      pupilL.style.transform = '';
+      pupilR.style.transform = '';
+    });
+
+    // blink طبيعي: إغلاق العين في أوقات متقطعة (عشوائية)
+    function randomBlinkTiming(){
+      return 2500 + Math.random()*4000;
+    }
+    function startBlinkCycle(){
+      setTimeout(()=>{
+        // نضيف فئة blink لبضع لحظات
+        document.getElementById('eye-left').classList.add('blink');
+        document.getElementById('eye-right').classList.add('blink');
+        setTimeout(()=>{
+          document.getElementById('eye-left').classList.remove('blink');
+          document.getElementById('eye-right').classList.remove('blink');
+          startBlinkCycle();
+        }, 250);
+      }, randomBlinkTiming());
+    }
+    startBlinkCycle();
+
+  </script>
+</body>
+</html>
